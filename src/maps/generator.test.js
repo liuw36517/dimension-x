@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';import * as THREE from 'three';import {generateLevel} from './generator.js';
+function topo(seed){const s=new THREE.Scene(),w=generateLevel(s,0,seed),edges=[];for(let i=0;i<25;i++)for(let d=0;d<4;d++)if(w.links[i][d])edges.push(`${i}:${d}`);return {w,edges}}
+test('seeded map topology is reproducible and exit/items exist',()=>{const a=topo('fixed-seed'),b=topo('fixed-seed');assert.deepEqual(a.edges,b.edges);assert.equal(a.w.pickups.length,7);assert.equal(a.w.exit.x>0,true);assert.equal(a.w.roomCount,25)});
+test('generated room network is fully reachable',()=>{const {w}=topo('connected'),seen=new Set([0]),q=[0];while(q.length){const n=q.shift(),x=n%5,z=Math.floor(n/5);for(const [d,nx,nz] of [[0,x-1,z],[1,x+1,z],[2,x,z-1],[3,x,z+1]])if(w.links[n][d]&&nx>=0&&nx<5&&nz>=0&&nz<5){const v=nz*5+nx;if(!seen.has(v)){seen.add(v);q.push(v)}}}assert.equal(seen.size,25)});
+test('different seeds can change generated connections',()=>assert.notDeepEqual(topo('map-A').edges,topo('map-B').edges));
